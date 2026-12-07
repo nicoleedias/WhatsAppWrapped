@@ -29,6 +29,8 @@ struct WrappedView: View {
                 if location.x < proxy.size.width / 3 { viewModel.goBack() } else { viewModel.skipForward() }
             }
         }
+        // Barra de progresso logo abaixo da barra de status, como nas histórias: sobra espaço para a frase da IA.
+        .environment(\.screenTopPadding, 8)
         .animation(Motion.screenTransition, value: viewModel.currentIndex)
         // Um "clique" leve a cada história, como virar uma página.
         .sensoryFeedback(.selection, trigger: viewModel.currentIndex)

@@ -31,7 +31,8 @@ struct ContentView: View {
                 ExportGuideView(
                     openWhatsApp: { openURL(AppCoordinator.whatsAppURL) },
                     showFilePicker: coordinator.showFilePicker,
-                    goBack: coordinator.goBack
+                    goBack: coordinator.goBack,
+                    useSampleChat: sampleChat
                 )
             case .importing:
                 ImportFlowView(viewModel: coordinator.importer, showWrapped: coordinator.showWrapped, goBack: coordinator.goBack)
@@ -58,6 +59,15 @@ struct ContentView: View {
         .preferredColorScheme(coordinator.step == .onboarding ? .dark : .light)
         // Arquivo vindo do WhatsApp pelo compartilhamento ("Escolha Rebobina na lista").
         .onOpenURL(perform: coordinator.importFile)
+    }
+
+    /// Botões de conversa de teste, só no simulador.
+    private var sampleChat: ((Bool) -> Void)? {
+        #if DEBUG && targetEnvironment(simulator)
+        { coordinator.importSampleChat(isGroup: $0) }
+        #else
+        nil
+        #endif
     }
 
     /// "Ver o ano inteiro" só no resumo da retrospectiva grátis.

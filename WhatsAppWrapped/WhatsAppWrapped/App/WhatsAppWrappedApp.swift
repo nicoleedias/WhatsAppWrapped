@@ -36,6 +36,9 @@ struct WhatsAppWrappedApp: App {
             aiConsent: aiConsent
         ))
         Task { await purchases.prepare() }
+        #if DEBUG
+        coordinator.openFirstForTesting(arguments: CommandLine.arguments)
+        #endif
     }
 
     var body: some Scene {

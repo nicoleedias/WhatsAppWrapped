@@ -185,10 +185,14 @@ private struct SlideText {
     var photos: WrappedSlide.Photos? {
         guard let photos = stats.media.photos, photos.total > 0 else { return nil }
         let emojis = ["🌅", "🎉", "📸"]
-        let busiestMonths = photos.byMonth
+        let topMonths = Array(photos.byMonth
             .filter { $0.count > 0 }
             .sorted { $0.count > $1.count }
-            .prefix(3)
+            .prefix(3))
+        // Sempre 3 polaroides: com fotos em menos de 3 meses, os meses se repetem (do que tem mais fotos
+        // para o que tem menos), como várias fotos do mesmo mês.
+        let busiestMonths = topMonths.isEmpty ? [] : (0..<3)
+            .map { topMonths[$0 % topMonths.count] }
             .sorted { $0.month < $1.month }
         let monthStyle = Date.FormatStyle(locale: Self.locale, calendar: ChatCalendar.calendar, timeZone: ChatCalendar.timeZone)
             .month(.abbreviated)

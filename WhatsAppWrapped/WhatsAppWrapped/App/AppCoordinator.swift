@@ -55,8 +55,39 @@ final class AppCoordinator {
             aiConsent: aiConsent
         )
         retrospectives = RetrospectivesViewModel(store: store)
-        step = retrospectives.isEmpty ? .onboarding : .retrospectives
+        step = retrospectives.isEmpty && !Self.skipsOnboarding ? .onboarding : .retrospectives
     }
+
+    /// No simulador (DEBUG), o app abre direto em "Minhas retrospectivas", sem o onboarding.
+    private static var skipsOnboarding: Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        true
+        #else
+        false
+        #endif
+    }
+
+    #if DEBUG
+    /// `-replayFirst` / `-summaryFirst` nos argumentos do scheme: abre a primeira retrospectiva salva
+    /// nos slides ou no resumo; `-exportGuide` e `-chooseFile` abrem o passo a passo e a tela de enviar o arquivo. Para conferir telas no simulador sem tocar.
+    func openFirstForTesting(arguments: [String]) {
+        if arguments.contains("-exportGuide") { start() }
+        if arguments.contains("-chooseFile") { showFilePicker() }
+        if arguments.contains("-importSample") { importSampleChat(isGroup: false) }
+        guard let first = retrospectives.retrospectives.first else { return }
+        if arguments.contains("-replayFirst") { replay(first) }
+        if let i = arguments.firstIndex(of: "-slide"), i + 1 < arguments.count, let n = Int(arguments[i + 1]) {
+            replay(first)
+            for _ in 0..<n { wrapped?.advance() }
+        }
+        if arguments.contains("-summaryFirst") { openSummary(first) }
+    }
+
+    /// "Conversa de teste" no simulador: importa uma conversa gerada, como se viesse do WhatsApp.
+    func importSampleChat(isGroup: Bool) {
+        importFile(SampleChat.makeFile(isGroup: isGroup))
+    }
+    #endif
 
     func start() {
         step = .exportGuide
@@ -75,7 +106,7 @@ final class AppCoordinator {
 
     func goBack() {
         switch step {
-        case .exportGuide: step = retrospectives.isEmpty ? .onboarding : .retrospectives
+        case .exportGuide: step = retrospectives.isEmpty && !Self.skipsOnboarding ? .onboarding : .retrospectives
         case .importing where importer.phase == .chooseFile: step = .exportGuide
         // Com o sheet da IA aberto, o gesto de voltar só fecha o pedido (nada é enviado).
         case .importing where importer.phase == .consent: importer.cancelConsent()
