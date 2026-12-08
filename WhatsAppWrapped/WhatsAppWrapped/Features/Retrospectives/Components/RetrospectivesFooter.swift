@@ -3,13 +3,17 @@
 //  WhatsAppWrapped
 //
 //  Rodapé discreto de "Minhas retrospectivas": o atalho "Frases com IA · ligadas/desligadas", que abre a
-//  explicação com o botão de ligar ou desligar, e a frase do cadeado. Fica depois dos cartões, para as
+//  explicação com o botão de ligar ou desligar, a frase do cadeado e o link da política de privacidade
+//  (diretriz 5.1.1(i): a política precisa estar fácil de achar dentro do app). Fica depois dos cartões, para as
 //  retrospectivas virem primeiro.
 //
 
 import SwiftUI
 
 struct RetrospectivesFooter: View {
+    /// Publicada no GitHub Pages (branch `gh-pages`). É o mesmo link do App Store Connect.
+    static let privacyPolicyURL = URL(string: "https://nicoleedias.github.io/WhatsAppWrapped/privacidade/")!
+
     let consent: AIConsent
     @State private var isShowingAI = false
 
@@ -37,6 +41,10 @@ struct RetrospectivesFooter: View {
                 .textStyle(.caption)
                 .opacity(0.7)
                 .multilineTextAlignment(.center)
+            Link("Política de privacidade", destination: Self.privacyPolicyURL)
+                .textStyle(.caption)
+                .underline()
+                .opacity(0.7)
         }
         .foregroundStyle(.ink)
         .frame(maxWidth: .infinity)
