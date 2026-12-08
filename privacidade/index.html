@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade do Rebobina</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #FFF3E6; color: #1A0B24; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 8px; }
+  h2 { font-size: 1.35rem; margin: 40px 0 8px; }
+  h3 { font-size: 1.1rem; margin: 28px 0 4px; }
+  .updated { color: #5b4a66; margin: 0 0 32px; }
+  a { color: #A3361F; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 8px; border-bottom: 1px solid #e3d3c3; }
+  th { font-weight: 600; }
+  ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  @media (max-width: 560px) {
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { display: none; }
+    tr { padding: 12px 0; border-bottom: 1px solid #e3d3c3; }
+    td { border: 0; padding: 2px 0; }
+    td:first-child { font-weight: 600; }
+  }
+</style>
+</head>
+<body>
+<main>
+<h1>Política de Privacidade do Rebobina</h1>
+<p class="updated">Última atualização: 8 de dezembro de 2026</p>
+
+<h2>Resumo</h2>
+<p>Suas mensagens nunca saem do seu celular. O Rebobina lê a conversa exportada do WhatsApp no próprio aparelho e cria uma retrospectiva com números e frases.</p>
+<p>Se você permitir, só os nomes de quem participa e as estatísticas da conversa vão para o Gemini, a IA do Google, para escrever as frases dos slides. Se não permitir, o app usa frases prontas e nada é enviado.</p>
+<p>O Rebobina não tem cadastro, não mostra anúncios, não rastreia você e não vende dados. Esta política explica o que o app faz com as informações e vale para o aplicativo Rebobina para iPhone, desenvolvido por Nicole Cardoso Dias.</p>
+
+<h2>O que fica só no seu celular</h2>
+<p>Toda a leitura da conversa acontece no aparelho. Não temos servidor próprio e não recebemos cópia de nada disto:</p>
+<table>
+<thead><tr><th>Informação</th><th>Para que serve</th><th>Onde fica</th></tr></thead>
+<tbody>
+<tr><td>Conversa exportada (.zip ou .txt)</td><td>Calcular os números da retrospectiva</td><td>Só na memória do app, enquanto você cria a retrospectiva. Não é salva.</td></tr>
+<tr><td>Retrospectivas salvas</td><td>Mostrar a lista “Minhas retrospectivas”</td><td>Arquivo protegido no app. Guarda nomes, números e frases, nunca o texto das mensagens.</td></tr>
+<tr><td>Sua escolha sobre a IA</td><td>Não perguntar de novo a cada retrospectiva</td><td>Preferências do app</td></tr>
+<tr><td>Registro da retrospectiva grátis</td><td>Liberar uma retrospectiva grátis por aparelho</td><td>Keychain do iPhone. Continua lá se o app for apagado e instalado de novo.</td></tr>
+<tr><td>Compras já usadas</td><td>Não contar a mesma compra duas vezes</td><td>Preferências do app</td></tr>
+</tbody>
+</table>
+
+<h2>O que sai do celular e para quem</h2>
+<p>Só três tipos de envio acontecem, e nenhum leva o texto das suas mensagens.</p>
+
+<h3>Frases com IA (Google Gemini), só com sua permissão</h3>
+<p>Antes da primeira retrospectiva, o app pergunta se você permite usar a IA. Se permitir, ele manda ao Gemini, do Google, pelo Firebase AI Logic:</p>
+<ul>
+<li>os nomes de quem participa da conversa, como aparecem no WhatsApp;</li>
+<li>as estatísticas da conversa: quantidade de mensagens, risadas, emojis mais usados, palavras mais usadas, horários, sequência de dias, tempo de resposta, mídias e ligações.</li>
+</ul>
+<p>O Gemini devolve as frases dos slides. Esse resumo não fica guardado por nós e não é usado para treinar a IA. O Google trata esses dados segundo os <a href="https://ai.google.dev/gemini-api/terms">Termos de Uso da API do Gemini</a> e a <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>.</p>
+<p>Você pode mudar a escolha a qualquer momento no cartão “Frases com IA” de “Minhas retrospectivas”. Sem a IA, o app usa frases prontas e nada é enviado.</p>
+
+<h3>Verificação do app (Firebase App Check)</h3>
+<p>Para impedir que outros usem nossa conexão com a IA, o app prova ao Firebase, do Google, que é o Rebobina original. Isso usa o App Attest da Apple e não envia nenhuma informação sua nem da conversa.</p>
+
+<h3>Compras (Apple)</h3>
+<p>As compras de retrospectivas completas são feitas pela App Store. Quem processa o pagamento é a Apple, segundo a <a href="https://www.apple.com/br/legal/privacy/">Política de Privacidade da Apple</a>. Não recebemos seus dados de pagamento, nome ou e-mail: o app só fica sabendo que a compra foi feita.</p>
+
+<h2>O que o Rebobina não faz</h2>
+<ul>
+<li>Não pede cadastro, login, e-mail nem telefone.</li>
+<li>Não envia o texto das suas mensagens, fotos, áudios ou outros arquivos para lugar nenhum.</li>
+<li>Não usa ferramentas de análise de uso (analytics), de relatório de erros nem de publicidade.</li>
+<li>Não rastreia você em outros apps ou sites e não usa o identificador de publicidade.</li>
+<li>Não vende, aluga nem compartilha dados com ninguém além do que está descrito acima.</li>
+</ul>
+
+<h2>Outras pessoas da conversa, menores e exclusão</h2>
+<h3>Pessoas que estão na conversa</h3>
+<p>Uma conversa tem mensagens de outras pessoas. O Rebobina usa os nomes delas e as estatísticas só para montar a retrospectiva e, com sua permissão, para gerar as frases com IA. Exporte apenas conversas das quais você participa e compartilhe as retrospectivas com respeito a quem está nelas.</p>
+<h3>Crianças e adolescentes</h3>
+<p>O Rebobina não é direcionado a menores de 13 anos e não coleta dados de forma intencional sobre eles. Menores de 18 anos devem usar o app com o conhecimento dos pais ou responsáveis.</p>
+<h3>Por quanto tempo os dados ficam e como apagar</h3>
+<ul>
+<li>A conversa exportada sai da memória assim que você começa outra retrospectiva ou fecha o app.</li>
+<li>Cada retrospectiva salva pode ser apagada no menu do cartão, em “Minhas retrospectivas”. Apagar o app apaga todas.</li>
+<li>O registro da retrospectiva grátis fica no Keychain do iPhone mesmo depois de apagar o app, só para impedir uma nova retrospectiva grátis. Ele não contém nenhuma informação sobre você ou suas conversas.</li>
+<li>O resumo enviado ao Gemini não é guardado por nós.</li>
+</ul>
+
+<h2>Seus direitos (LGPD) e contato</h2>
+<p>O tratamento segue a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). As bases legais são:</p>
+<ul>
+<li><strong>Consentimento</strong>, para enviar nomes e estatísticas ao Gemini. Você pode retirá-lo a qualquer momento no cartão “Frases com IA”.</li>
+<li><strong>Execução de contrato</strong>, para liberar a retrospectiva grátis e as compras.</li>
+</ul>
+<p>Você pode pedir confirmação de tratamento, acesso, correção, exclusão, informação sobre compartilhamento e revogação do consentimento. Como não guardamos seus dados em servidores, quase tudo pode ser feito direto no app, apagando retrospectivas ou mudando a escolha da IA.</p>
+<h3>Mudanças nesta política</h3>
+<p>Se esta política mudar, a nova versão será publicada nesta página com a data de atualização no topo. Mudanças importantes também serão avisadas no app.</p>
+<h3>Contato</h3>
+<p>Dúvidas ou pedidos sobre privacidade: <a href="mailto:ninick120@gmail.com">ninick120@gmail.com</a>. Responsável pelo tratamento: Nicole Cardoso Dias.</p>
+</main>
+</body>
+</html>
