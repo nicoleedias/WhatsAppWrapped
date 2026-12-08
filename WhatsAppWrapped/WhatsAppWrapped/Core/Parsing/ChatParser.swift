@@ -173,7 +173,12 @@ nonisolated enum ChatParser {
         // Mídias, chamadas e avisos do iPhone também começam com U+200E.
         let isMarked = rawText.first == ChatMarkers.leftToRightMark
 
-        if let media = ChatMarkers.mediaType(forPlaceholder: lowerNoPeriod) ?? ChatMarkers.mediaType(forAttachment: lower) {
+        // Mídia com legenda vem com o texto da legenda nas linhas de baixo: o marcador fica só na primeira.
+        let firstLine = lower.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? lower
+        let firstLineNoPeriod = firstLine.hasSuffix(".") ? String(firstLine.dropLast()) : firstLine
+        if let media = ChatMarkers.mediaType(forPlaceholder: firstLineNoPeriod)
+            ?? ChatMarkers.mediaType(forAttachment: firstLine)
+            ?? ChatMarkers.mediaType(forAndroidAttachment: firstLine) {
             return .message(author: author, text: text, kind: .media(media), isMarked: isMarked)
         }
         if ChatMarkers.documentSuffixes.contains(where: { lower.hasSuffix($0) }) {

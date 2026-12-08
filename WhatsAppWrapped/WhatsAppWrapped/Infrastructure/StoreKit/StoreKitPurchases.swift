@@ -32,11 +32,18 @@ final class StoreKitPurchases: RetrospectivePurchases {
     private(set) var product: Product?
     /// Compras pagas e verificadas que ainda não viraram retrospectiva.
     private var credits: [Transaction] = []
+    /// Compras que já viraram retrospectiva. O `Transaction.updates` pode entregar de novo uma transação
+    /// já finalizada; sem esta lista ela voltava a contar como crédito e dava um ano inteiro sem pagar.
+    @ObservationIgnored private var consumedIDs: Set<UInt64>
+    @ObservationIgnored private let defaults: UserDefaults
+    private static let consumedKey = "consumedTransactionIDs"
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     private static let logger = Logger(subsystem: "WhatsAppWrapped", category: "Purchases")
 
-    init() {
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        consumedIDs = Set((defaults.array(forKey: Self.consumedKey) as? [String] ?? []).compactMap(UInt64.init))
         // Compras que terminam fora da folha de pagamento: aprovadas depois (Ask to Buy),
         // feitas em outro aparelho ou interrompidas quando o app fechou.
         updatesTask = Task { [weak self] in
@@ -80,7 +87,10 @@ final class StoreKitPurchases: RetrospectivePurchases {
 
     func consumeCredit() async {
         guard !credits.isEmpty else { return }
-        await credits.removeFirst().finish()
+        let transaction = credits.removeFirst()
+        consumedIDs.insert(transaction.id)
+        defaults.set(consumedIDs.map(String.init), forKey: Self.consumedKey)
+        await transaction.finish()
     }
 
     private func loadProduct() async throws -> Product {
@@ -103,6 +113,11 @@ final class StoreKitPurchases: RetrospectivePurchases {
 
     private func add(_ transaction: Transaction) {
         guard !credits.contains(where: { $0.id == transaction.id }) else { return }
+        guard !consumedIDs.contains(transaction.id) else {
+            // Já usada: só garante que fique finalizada.
+            Task { await transaction.finish() }
+            return
+        }
         credits.append(transaction)
     }
 }

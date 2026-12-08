@@ -36,6 +36,13 @@ struct WhatsAppWrappedApp: App {
             aiConsent: aiConsent
         ))
         Task { await purchases.prepare() }
+        // Pega o token do App Check logo na abertura (no App Attest, a primeira vez envolve os servidores
+        // da Apple). Sem isso, ele era buscado junto com o primeiro pedido ao Gemini, que estourava o tempo.
+        // Não manda nada da conversa: só prova ao Firebase que o app é o de verdade.
+        Task { _ = try? await AppCheck.appCheck().token(forcingRefresh: false) }
+        #if DEBUG
+        coordinator.openFirstForTesting(arguments: CommandLine.arguments)
+        #endif
     }
 
     var body: some Scene {

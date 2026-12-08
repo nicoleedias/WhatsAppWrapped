@@ -2,7 +2,7 @@
 //  PolaroidStack.swift
 //  WhatsAppWrapped
 //
-//  Slide 17d: três polaroides creme sobrepostas (área de 329×232), cada uma com uma "foto" colorida,
+//  Slide 17d: três polaroides creme sobrepostas (sempre três; o slide repete meses quando há menos) (área de 329×232), cada uma com uma "foto" colorida,
 //  um emoji e o mês. Sobem 260 pt com pop e giram até a inclinação final, uma depois da outra.
 //
 
@@ -26,6 +26,13 @@ struct PolaroidStack: View {
 
     let items: [Item]
 
+    /// O VoiceOver lê cada mês uma vez, mesmo quando ele se repete nas polaroides.
+    private var uniqueLabels: [String] {
+        items.map(\.label).reduce(into: []) { labels, label in
+            if !labels.contains(label) { labels.append(label) }
+        }
+    }
+
     var body: some View {
         GeometryReader { geometry in
             let scale = geometry.size.width / Self.area.width
@@ -37,7 +44,7 @@ struct PolaroidStack: View {
         }
         .frame(height: Self.area.height)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(items.map(\.label).joined(separator: ", "))
+        .accessibilityLabel(uniqueLabels.joined(separator: ", "))
     }
 }
 

@@ -2,7 +2,7 @@
 //  PhraseBubble.swift
 //  WhatsAppWrapped
 //
-//  Balão da frase gerada pela IA: emoji + frase curta (até 2 linhas). Claro em fundos claros,
+//  Balão da frase gerada pela IA: emoji + frase curta (normalmente 2 linhas, nunca cortada). Claro em fundos claros,
 //  translúcido em fundos escuros e um tom mais escuro no fundo creme (`Backdrop.phraseBubble`).
 //  Entra 0,9 s depois do número, com pop.
 //
@@ -13,7 +13,6 @@ struct PhraseBubble: View {
     let emoji: String
     let text: String
     @Environment(\.backdrop) private var backdrop
-    @Environment(\.isStoryPoster) private var isStoryPoster
 
     var body: some View {
         HStack(spacing: 12) {
@@ -22,9 +21,8 @@ struct PhraseBubble: View {
                 .accessibilityHidden(true)
             Text(text)
                 .textStyle(.bodyS)
-                .lineLimit(2)
-                // No story, a frase nunca é cortada: o slide mais cheio (fotos) usa a sobra da margem de baixo.
-                .fixedSize(horizontal: false, vertical: isStoryPoster)
+                // A frase nunca é cortada: quando falta espaço, quem cede são os Spacers do slide.
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .foregroundStyle(backdrop.foreground)

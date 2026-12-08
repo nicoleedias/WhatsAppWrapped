@@ -35,6 +35,8 @@ nonisolated struct PhraseSummary: Encodable {
     let totalCharactersByPerson: [PersonCount]?
     let totalCharacters: Int?
     let longestMessageCharacters: Int?
+    /// Quem escreveu o maior textão, o mesmo nome que o slide mostra.
+    let longestMessageAuthor: String?
     let calls: Calls?
     let derived: Derived
 
@@ -101,6 +103,7 @@ nonisolated struct PhraseSummary: Encodable {
         totalCharactersByPerson = stats.longMessages.totalCharactersByPerson
         totalCharacters = stats.longMessages.totalCharactersByPerson.map { $0.reduce(0) { $0 + $1.count } }
         longestMessageCharacters = stats.longMessages.longest?.length
+        longestMessageAuthor = stats.longMessages.longest?.name
         calls = stats.calls.total == 0 ? nil : Calls(
             total: stats.calls.total,
             voice: stats.calls.voice,
