@@ -3,7 +3,8 @@
 //  WhatsAppWrapped
 //
 //  Compra da retrospectiva completa: os últimos 12 meses da conversa, por um preço único.
-//  Aparece quando a retrospectiva grátis já foi usada, ou no "Ver o ano inteiro" do resumo da grátis.
+//  Aparece em "+ Nova retrospectiva" quando a grátis já foi usada (antes de exportar), ou no "Ver o ano inteiro"
+//  do resumo da grátis.
 //  O preço vem da App Store (Rebobina.storekit no simulador), já formatado na moeda da pessoa.
 //
 
@@ -17,14 +18,22 @@ struct PaywallView: View {
         viewModel.price.map { "Desbloquear por \($0)" } ?? "Desbloquear"
     }
 
+    /// Sem conversa lida, a compra vem antes de exportar: vale para a próxima conversa enviada.
+    private var description: String {
+        let what = viewModel.hasChat
+            ? "Os últimos 12 meses desta conversa"
+            : "Sua retrospectiva grátis já foi usada. Desbloqueie os últimos 12 meses da próxima conversa que você enviar"
+        return what + (viewModel.usesAI
+            ? ", com todos os slides e frases feitas especialmente para vocês."
+            : ", com todos os slides.")
+    }
+
     var body: some View {
         ScreenContainer(backdrop: .cream) {
             ConcentricDecoration.ready
         } content: {
             TitleBlock(label: "Retrospectiva completa", title: "Rebobine o ano inteiro", back: goBack)
-            Text(viewModel.usesAI
-                 ? "Os últimos 12 meses desta conversa, com todos os slides e frases feitas especialmente para vocês."
-                 : "Os últimos 12 meses desta conversa, com todos os slides.")
+            Text(description)
                 .textStyle(.bodyL)
                 .entrance(delay: 0.2)
             VStack(alignment: .leading, spacing: 4) {

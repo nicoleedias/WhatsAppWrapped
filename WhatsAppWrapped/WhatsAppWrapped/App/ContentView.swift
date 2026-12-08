@@ -34,6 +34,12 @@ struct ContentView: View {
                     goBack: coordinator.goBack,
                     useSampleChat: sampleChat
                 )
+                .sheet(isPresented: Bindable(coordinator).isAskingAIConsent) {
+                    AIConsentSheet(
+                        primary: .init(title: "Permitir") { coordinator.decideAI(.allowed) },
+                        secondary: .init(title: "Continuar sem IA") { coordinator.decideAI(.declined) }
+                    )
+                }
             case .importing:
                 ImportFlowView(viewModel: coordinator.importer, showWrapped: coordinator.showWrapped, goBack: coordinator.goBack)
             case .wrapped:

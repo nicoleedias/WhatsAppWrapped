@@ -11,6 +11,10 @@ struct ImportFlowView: View {
     let viewModel: ImportViewModel
     let showWrapped: () -> Void
     let goBack: () -> Void
+    @Environment(\.scenePhase) private var scenePhase
+    /// O sheet só abre depois que a tela apareceu e o app está ativo. Pelo compartilhar do WhatsApp, o pedido
+    /// chegava com o app ainda voltando para a frente, o sheet não abria e a tela ficava travada.
+    @State private var showsConsent = false
 
     var body: some View {
         ZStack {
@@ -34,12 +38,24 @@ struct ImportFlowView: View {
         }
         .transition(.opacity)
         .animation(.easeInOut(duration: Motion.base), value: viewModel.phase)
+        .task(id: viewModel.phase == .consent && scenePhase == .active) {
+            guard viewModel.phase == .consent, scenePhase == .active else {
+                showsConsent = false
+                return
+            }
+            try? await Task.sleep(for: .seconds(Motion.base + 0.2))
+            guard !Task.isCancelled else { return }
+            showsConsent = true
+        }
     }
 
     private var isAskingConsent: Binding<Bool> {
         Binding(
-            get: { viewModel.phase == .consent },
-            set: { if !$0 { viewModel.cancelConsent() } }
+            get: { showsConsent && viewModel.phase == .consent },
+            set: {
+                showsConsent = $0
+                if !$0 { viewModel.cancelConsent() }
+            }
         )
     }
 }

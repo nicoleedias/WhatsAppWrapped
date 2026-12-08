@@ -26,12 +26,29 @@ nonisolated enum ChatMarkers {
 
     /// Mídia sem o arquivo: "imagem oculta", "imagem ocultada", "áudio omitido", "<Mídia oculta>"…
     /// O texto muda com a versão do WhatsApp, então vale qualquer combinação de tipo + palavra de oculto.
+    /// Aceita qualquer espaço entre as palavras (alguns aparelhos gravam espaço não separável).
     static func mediaType(forPlaceholder text: String) -> MediaType? {
-        let trimmed = text.trimmingCharacters(in: CharacterSet(charactersIn: "<>").union(.whitespaces))
-        guard let last = trimmed.split(separator: " ").last, mediaHiddenWords.contains(String(last)) else { return nil }
-        let noun = trimmed.dropLast(last.count).trimmingCharacters(in: .whitespaces)
-        return mediaNouns[noun]
+        let words = text
+            .trimmingCharacters(in: CharacterSet(charactersIn: "<>").union(.whitespaces))
+            .split { $0.isWhitespace }
+        guard let last = words.last, mediaHiddenWords.contains(String(last)) else { return nil }
+        return mediaNouns[words.dropLast().joined(separator: " ")]
     }
+
+    /// Android com mídia: "img-20261201-wa0001.jpg (arquivo anexado)".
+    static func mediaType(forAndroidAttachment text: String) -> MediaType? {
+        guard let suffix = androidAttachmentSuffixes.first(where: { text.hasSuffix($0) }) else { return nil }
+        let file = text.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
+        guard !file.contains(" "), file.contains(".") else { return nil }
+        if file.hasPrefix("img-") || file.hasPrefix("photo-") { return .image }
+        if file.hasPrefix("ptt-") || file.hasPrefix("aud-") || file.hasSuffix(".opus") { return .audio }
+        if file.hasPrefix("vid-") { return .video }
+        if file.hasPrefix("stk-") || file.hasSuffix(".webp") { return .sticker }
+        if file.hasSuffix(".vcf") { return .contact }
+        return .document
+    }
+
+    private static let androidAttachmentSuffixes = ["(arquivo anexado)", "(file attached)"]
 
     /// Mídia exportada junto com a conversa: "<anexado: 00000012-PHOTO-2026-03-14-21-03-12.jpg>".
     static func mediaType(forAttachment text: String) -> MediaType? {
@@ -52,6 +69,13 @@ nonisolated enum ChatMarkers {
     static let mediaHiddenWords: Set<String> = [
         "omitted", "omitida", "omitido", "oculta", "ocultada", "oculto", "ocultado",
     ]
+
+    /// Palavras dos marcadores de mídia que ficam fora das palavras mais usadas, caso algum formato
+    /// novo do WhatsApp escape do parser ("imagem", "figurinha", "anexado"…).
+    static let mediaMarkerWords: Set<String> = mediaHiddenWords.union([
+        "imagem", "image", "figurinha", "sticker", "gif", "mídia", "midia", "media",
+        "anexado", "attached", "jpg", "jpeg", "opus", "webp",
+    ])
 
     private static let mediaNouns: [String: MediaType] = [
         "audio": .audio, "áudio": .audio,

@@ -6,7 +6,8 @@
 //  slides e resumo. O que acontece dentro de cada parte fica no view model dela.
 //
 //  Primeira vez: onboarding → como exportar → envio/loading → slides → resumo.
-//  Depois: minhas retrospectivas → "+ Nova retrospectiva" → como exportar → …
+//  Depois: minhas retrospectivas → "+ Nova retrospectiva" → (compra, se a grátis já foi usada) → como exportar → …
+//  A permissão da IA é pedida sobre o passo a passo, antes de a pessoa sair para o WhatsApp.
 //  Pelo compartilhar do WhatsApp: direto para o loading. A retrospectiva é salva ao abrir os slides,
 //  então quem chega assim na primeira vez volta para a lista, sem passar pelo onboarding.
 //
@@ -39,6 +40,9 @@ final class AppCoordinator {
     private(set) var wrapped: WrappedViewModel?
     /// Revendo uma retrospectiva da lista (os slides ganham o X); falso logo depois de gerar.
     private var isRevisiting = false
+    /// Sheet da IA sobre o passo a passo de exportar. Pedido ali, e não depois do arquivo chegar, para a
+    /// pessoa não voltar do WhatsApp e dar de cara com uma pergunta.
+    var isAskingAIConsent = false
 
     init(
         phraseGenerator: any SlidePhraseGenerator,
@@ -56,6 +60,8 @@ final class AppCoordinator {
         )
         retrospectives = RetrospectivesViewModel(store: store)
         step = retrospectives.isEmpty && !Self.skipsOnboarding ? .onboarding : .retrospectives
+        // Comprou na tela que aparece antes de exportar: segue para o passo a passo.
+        importer.onCreditWithoutChat = { [weak self] in self?.showExportGuide() }
     }
 
     /// No simulador (DEBUG), o app abre direto em "Minhas retrospectivas", sem o onboarding.
@@ -89,8 +95,9 @@ final class AppCoordinator {
     }
     #endif
 
+    /// "Começar" no onboarding.
     func start() {
-        step = .exportGuide
+        newRetrospective()
     }
 
     /// "Prefiro salvar em arquivos" (02) e "Já exportei minha conversa" (01): tela de enviar o arquivo.
@@ -98,14 +105,35 @@ final class AppCoordinator {
         step = .importing
     }
 
-    /// "+ Nova retrospectiva" e "Rebobinar": volta para o passo a passo de exportar.
+    /// "+ Nova retrospectiva" e "Rebobinar": volta para o passo a passo de exportar. Sem a grátis e sem
+    /// compra guardada, a tela de compra vem antes, para a pessoa não exportar a conversa à toa.
     func newRetrospective() {
         importer.reset()
+        if importer.needsPurchaseFirst {
+            step = .importing
+            importer.showPaywallBeforeExport()
+        } else {
+            showExportGuide()
+        }
+    }
+
+    /// Passo a passo de exportar, com o pedido da IA por cima se a pessoa ainda não respondeu.
+    private func showExportGuide() {
+        importer.reset()
         step = .exportGuide
+        isAskingAIConsent = importer.needsConsent
+    }
+
+    /// Botões do sheet da IA sobre o passo a passo. Fechar sem responder não decide nada: o pedido
+    /// volta quando o arquivo chegar.
+    func decideAI(_ decision: AIConsent.Decision) {
+        aiConsent.decide(decision)
+        isAskingAIConsent = false
     }
 
     func goBack() {
         switch step {
+        case .exportGuide where isAskingAIConsent: isAskingAIConsent = false
         case .exportGuide: step = retrospectives.isEmpty && !Self.skipsOnboarding ? .onboarding : .retrospectives
         case .importing where importer.phase == .chooseFile: step = .exportGuide
         // Com o sheet da IA aberto, o gesto de voltar só fecha o pedido (nada é enviado).
