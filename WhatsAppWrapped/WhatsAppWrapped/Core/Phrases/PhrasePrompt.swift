@@ -112,7 +112,7 @@ nonisolated enum PhrasePrompt {
         case .audios: "quem manda mais áudios"
         case .photos: "quantas fotos trocaram e o dia com mais fotos"
         case .stickers: "quantas figurinhas mandaram, quem manda mais e a cada quantas mensagens vem uma figurinha"
-        case .longMessages: "quem escreve as mensagens mais longas (textão)"
+        case .longMessages: "o maior textão do período, escrito por \"longestMessageAuthor\" (é essa pessoa que o slide mostra; se citar alguém, cite ela)"
         case .podium: "top 3 de quem mais fala no grupo"
         case .ghosts: "quem quase nunca aparece no grupo"
         case .calls: "ligações: quantas, voz × vídeo, duração média e a mais longa"

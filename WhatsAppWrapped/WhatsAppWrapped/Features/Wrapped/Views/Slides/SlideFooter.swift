@@ -24,10 +24,12 @@ struct SlideFooter: View {
 }
 
 extension View {
-    /// Fixa o `SlideFooter` a `bottomInset` pontos da base da tela.
+    /// Fixa o `SlideFooter` a `bottomInset` pontos da base da tela (da borda, não da área segura: sem o
+    /// `ignoresSafeArea`, ele subiria a altura da barra de início e cobriria a frase da IA).
     func slideFooter(bottomInset: CGFloat = 16) -> some View {
         overlay(alignment: .bottom) {
             SlideFooter(bottomInset: bottomInset)
         }
+        .ignoresSafeArea(edges: .bottom)
     }
 }

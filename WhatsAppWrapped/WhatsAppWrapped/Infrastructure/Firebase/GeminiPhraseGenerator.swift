@@ -15,10 +15,11 @@ nonisolated struct GeminiPhraseGenerator: SlidePhraseGenerator {
     /// Tentativas em ordem. Se o primeiro modelo estiver sobrecarregado, tenta de novo e depois troca de modelo;
     /// se ele estiver lento (timeout), troca direto.
     var attempts = ["gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite"]
-    /// Sem limite, o Firebase espera até 180 s por resposta.
-    var timeoutPerAttempt: TimeInterval = 15
-    /// Depois disso o app desiste e usa as frases prontas.
-    var totalTimeout: Duration = .seconds(40)
+    /// Sem limite, o Firebase espera até 180 s por resposta. A primeira chamada depois de abrir o app é
+    /// a mais lenta (conexão nova, token do App Check e modelo "frio"): com 15 s ela quase sempre estourava.
+    var timeoutPerAttempt: TimeInterval = 30
+    /// Depois disso o app desiste e mostra o erro com "Tentar de novo".
+    var totalTimeout: Duration = .seconds(75)
 
     enum GeneratorError: Error {
         case emptyResponse
@@ -54,7 +55,8 @@ nonisolated struct GeminiPhraseGenerator: SlidePhraseGenerator {
                 lastError = error
                 // Cota esgotada não volta em segundos, e um modelo lento gastaria outro timeout inteiro:
                 // nos dois casos vale mais ir para o próximo modelo.
-                if Self.isQuotaExceeded(error) || Self.isTimeout(error) { skippedModels.insert(modelName) }
+                // A exceção é a primeira tentativa: o timeout dela costuma ser só a conexão "fria".
+                if Self.isQuotaExceeded(error) || (index > 0 && Self.isTimeout(error)) { skippedModels.insert(modelName) }
             }
         }
         throw lastError

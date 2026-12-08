@@ -68,16 +68,16 @@ extension View {
         .animation(Motion.pop, value: isPresented)
     }
 
-    /// Mostra o alerta no meio da tela (com pop) enquanto `isPresented` for verdadeiro.
+    /// Mostra o alerta no meio da tela enquanto `isPresented` for verdadeiro: sobe um pouco e aparece, sem pop.
     func centeredAlert(isPresented: Bool, @ViewBuilder alert: () -> AlertBanner) -> some View {
         overlay {
             if isPresented {
                 alert()
                     .padding(.horizontal, 32)
-                    .transition(.scale(scale: 0.92).combined(with: .opacity))
+                    .transition(.offset(y: 12).combined(with: .opacity))
             }
         }
-        .animation(Motion.pop, value: isPresented)
+        .animation(.easeOut(duration: Motion.base), value: isPresented)
     }
 }
 

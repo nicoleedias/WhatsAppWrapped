@@ -3,7 +3,7 @@
 //  WhatsAppWrapped
 //
 //  Explicação do uso da IA em bottom sheet (diretriz 5.1.2(i)): o que vai, para quem e o que acontece com o
-//  resumo. Aparece antes da primeira retrospectiva (sobre a tela de envio) e ao tocar em "Frases com IA" no
+//  resumo. Aparece sobre o passo a passo de exportar (e, se ainda faltar, sobre a tela de envio) e ao tocar em "Frases com IA" no
 //  rodapé de "Minhas retrospectivas". Os botões mudam conforme o lugar; o sheet se ajusta à altura do conteúdo.
 //
 

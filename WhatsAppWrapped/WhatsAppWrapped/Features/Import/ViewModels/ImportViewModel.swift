@@ -73,7 +73,17 @@ final class ImportViewModel {
     var usesAI: Bool { aiConsent.isAllowed }
 
     /// A pessoa ainda não escolheu entre permitir a IA e seguir sem ela.
-    private var needsConsent: Bool { aiConsent.decision == nil }
+    var needsConsent: Bool { aiConsent.decision == nil }
+
+    /// A grátis já foi usada e não há compra guardada: a próxima retrospectiva só sai pagando.
+    /// "+ Nova retrospectiva" mostra a compra antes do passo a passo, para ninguém exportar à toa.
+    var needsPurchaseFirst: Bool { !purchases.hasCredit && !freeTrial.isAvailable }
+
+    /// Há uma conversa lida. Sem ela, a tela de compra aparece antes de exportar.
+    var hasChat: Bool { chat != nil }
+
+    /// Compra feita (ou encontrada) antes de haver conversa: o coordinator segue para o passo a passo.
+    var onCreditWithoutChat: (() -> Void)?
 
     /// Ano mostrado em "Sua retrospectiva 2026 está pronta" (o fim do período analisado).
     var retrospectiveYear: Int? {
@@ -125,6 +135,12 @@ final class ImportViewModel {
         }
     }
 
+    /// "+ Nova retrospectiva" sem a grátis e sem compra guardada: a compra vem antes de exportar.
+    func showPaywallBeforeExport() {
+        reset()
+        showPaywall()
+    }
+
     /// "Ver o ano inteiro" depois da versão grátis. false quando a conversa não está mais na memória
     /// (retrospectiva aberta pela lista): aí é preciso exportar de novo.
     func startFullYear() -> Bool {
@@ -142,7 +158,7 @@ final class ImportViewModel {
 
     /// Botão de compra da tela de pagamento.
     func buy() {
-        guard let chat, !isPurchasing else { return }
+        guard !isPurchasing else { return }
         purchaseMessage = nil
         isPurchasing = true
         importTask?.cancel()
@@ -159,7 +175,11 @@ final class ImportViewModel {
             switch outcome {
             case .purchased:
                 isPurchasing = false
-                await runGeneration { try await self.generate(from: chat, isTrial: false) }
+                if let chat {
+                    await runGeneration { try await self.generate(from: chat, isTrial: false) }
+                } else {
+                    onCreditWithoutChat?()
+                }
             case .pending:
                 purchaseMessage = "Sua compra está esperando aprovação. Quando for aprovada, é só abrir a conversa de novo."
             case .cancelled:
@@ -216,6 +236,16 @@ final class ImportViewModel {
         Task {
             await purchases.prepare()
             isLoadingPrice = false
+            // Uma compra ainda não usada que só apareceu agora (a App Store respondeu depois da abertura):
+            // segue sem cobrar de novo.
+            if phase == .paywall, !isPurchasing, purchases.hasCredit {
+                if let chat {
+                    run { try await self.generate(from: chat, isTrial: false) }
+                } else {
+                    onCreditWithoutChat?()
+                }
+                return
+            }
             if purchases.displayPrice == nil, purchaseMessage == nil {
                 purchaseMessage = "Não conseguimos carregar o preço. Confira sua internet e toque em Desbloquear para tentar de novo."
             }

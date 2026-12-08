@@ -2,8 +2,9 @@
 //  ChooseFileView.swift
 //  WhatsAppWrapped
 //
-//  Telas 03 e 03b: escolher o .zip ou .txt no app Arquivos. Quando o arquivo não serve,
-//  o alerta aparece no meio da tela e o card do arquivo fica vermelho e balança.
+//  Telas 03 e 03b: escolher o .zip ou .txt no app Arquivos. Quando algo dá errado, a tela volta primeiro
+//  e o alerta aparece depois, suave, no meio da tela. Só quando o problema é o arquivo o card fica vermelho
+//  e balança; se foi a internet ou a IA, o arquivo estava certo e o card fica normal.
 //
 
 import SwiftUI
@@ -14,6 +15,12 @@ struct ChooseFileView: View {
     let goBack: () -> Void
     @State private var isPickingFile = false
     @State private var failureCount = 0
+    /// O alerta espera a troca de tela terminar para aparecer.
+    @State private var showsAlert = false
+
+    private var isFileProblem: Bool {
+        showsAlert && viewModel.failure?.canRetry == false
+    }
 
     var body: some View {
         ScreenContainer(backdrop: .lilac) {
@@ -22,7 +29,7 @@ struct ChooseFileView: View {
             TitleBlock(label: "Outra forma", title: "Escolha “Salvar em arquivos”", back: goBack)
             FileDropzone(
                 fileName: viewModel.selectedFile?.lastPathComponent,
-                hasError: viewModel.failure != nil
+                hasError: isFileProblem
             ) {
                 isPickingFile = true
             }
@@ -34,7 +41,7 @@ struct ChooseFileView: View {
                 .buttonStyle(.rebobina(.primary))
                 .disabled(viewModel.selectedFile == nil)
         }
-        .centeredAlert(isPresented: viewModel.failure != nil) {
+        .centeredAlert(isPresented: showsAlert && viewModel.failure != nil) {
             AlertBanner(
                 kind: .error,
                 title: viewModel.failure?.title ?? "",
@@ -43,8 +50,15 @@ struct ChooseFileView: View {
                 action: viewModel.dismissFailure
             )
         }
-        .onChange(of: viewModel.failure) { _, failure in
-            if failure != nil { failureCount += 1 }
+        .task(id: viewModel.failure) {
+            guard let failure = viewModel.failure else {
+                showsAlert = false
+                return
+            }
+            try? await Task.sleep(for: .seconds(Motion.base))
+            guard !Task.isCancelled else { return }
+            showsAlert = true
+            if !failure.canRetry { failureCount += 1 }
         }
         .fileImporter(isPresented: $isPickingFile, allowedContentTypes: [.zip, .plainText]) { result in
             if case .success(let url) = result { viewModel.selectFile(url) }
